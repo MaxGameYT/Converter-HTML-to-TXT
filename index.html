@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Converter from TXT to HTML</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, rgba(38, 38, 138, 0.7), rgba(8, 8, 19, 0.7)), url('https://www.transparenttextures.com/patterns/sunburst.png');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            color: #fff;
+            overflow: hidden;
+        }
+        .container {
+            background-color: rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            width: 100%;
+            max-width: 600px;
+            backdrop-filter: blur(15px);
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            color: #4CAF50;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .button {
+            background: linear-gradient(45deg, #4CAF50, #80e0a7);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+        }
+        .button:hover {
+            background: linear-gradient(45deg, #1abc9c, #4CAF50);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+        }
+        .button:focus {
+            outline: none;
+        }
+        .file-input {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            background-color: #2f2f2f;
+            color: #fff;
+            transition: background-color 0.3s ease;
+        }
+        .file-input:focus {
+            background-color: #444;
+            outline: none;
+            border-color: #4CAF50;
+        }
+        .file-type-selector {
+            margin-top: 20px;
+            font-size: 16px;
+        }
+        .textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            background-color: #2f2f2f;
+            color: white;
+            resize: none;
+            transition: background-color 0.3s ease;
+        }
+        .textarea:focus {
+            background-color: #444;
+            border-color: #4CAF50;
+            outline: none;
+        }
+        /* Language Selector */
+        .language-selector {
+            margin-top: 20px;
+            font-size: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .language-selector select {
+            padding: 10px;
+            border-radius: 5px;
+            background-color: #444;
+            color: white;
+            border: 1px solid #333;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        /* Responsive design */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2em;
+            }
+            .container {
+                padding: 20px;
+            }
+            .textarea {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="appTitle">TXT to HTML Converter</h1>
+        
+        <!-- Language Selector -->
+        <div class="language-selector">
+            <select id="languageSelect">
+                <option value="en">English</option>
+                <option value="ru">Русский</option>
+            </select>
+        </div>
+
+        <!-- File Type Selection -->
+        <div class="file-type-selector">
+            <label for="fileType" style="color: #ddd;">Choose conversion type:</label>
+            <select id="fileType" class="file-input">
+                <option value="txt">TXT to HTML</option>
+                <option value="html">HTML to TXT</option>
+            </select>
+        </div>
+
+        <!-- Input for text conversion -->
+        <textarea id="textInput" class="textarea" placeholder="Enter text or HTML content here"></textarea>
+
+        <!-- Download Link -->
+        <a id="downloadLink" href="#" class="button" download>Download Converted File</a>
+    </div>
+
+    <script>
+        const fileTypeSelector = document.getElementById('fileType');
+        const textInput = document.getElementById('textInput');
+        const downloadLink = document.getElementById('downloadLink');
+        const languageSelect = document.getElementById('languageSelect');
+        const appTitle = document.getElementById('appTitle');
+
+        languageSelect.addEventListener('change', changeLanguage);
+        fileTypeSelector.addEventListener('change', updateDownloadLink);
+        textInput.addEventListener('input', updateDownloadLink);
+
+        function changeLanguage() {
+            const language = languageSelect.value;
+
+            if (language === 'ru') {
+                appTitle.textContent = 'Конвертер TXT в HTML';
+                document.querySelector("label[for='fileType']").textContent = 'Выберите тип конвертации:';
+                document.querySelector(".button").textContent = 'Скачать преобразованный файл';
+                textInput.placeholder = "Введите текст или HTML-контент здесь";
+            } else {
+                appTitle.textContent = 'TXT to HTML Converter';
+                document.querySelector("label[for='fileType']").textContent = 'Choose conversion type:';
+                document.querySelector(".button").textContent = 'Download Converted File';
+                textInput.placeholder = "Enter text or HTML content here";
+            }
+        }
+
+        function updateDownloadLink() {
+            const selectedFileType = fileTypeSelector.value;
+
+            if (selectedFileType === 'txt') {
+                convertTxtToHtml();
+            } else if (selectedFileType === 'html') {
+                convertHtmlToTxt();
+            }
+        }
+
+        function convertTxtToHtml() {
+            const txtContent = textInput.value;
+            const htmlContent = `
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Converted HTML</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                    </style>
+                </head>
+                <body>
+                    <pre>${txtContent}</pre>
+                </body>
+                </html>
+            `;
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            downloadLink.href = url;
+            downloadLink.download = "converted_file.html";
+            downloadLink.style.display = "block";
+        }
+
+        function convertHtmlToTxt() {
+            const htmlContent = textInput.value;
+            const doc = new DOMParser().parseFromString(htmlContent, "text/html");
+            const txtContent = doc.body.textContent || doc.body.innerText;
+            textInput.value = txtContent;
+
+            const blob = new Blob([txtContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            downloadLink.href = url;
+            downloadLink.download = "converted_file.txt";
+            downloadLink.style.display = "block";
+        }
+    </script>
+</body>
+</html>
